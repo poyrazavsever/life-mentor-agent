@@ -22,7 +22,7 @@
 .chat .messages .owner .speech { border-radius:18px 18px 4px 18px; clip-path:none; color:#f6faff }
 .chat .messages .companion .speech { color:#eef5fc }
 .chat .messages .speech :is(a,.save-plan),.lesson-return { color:#b1dbff; text-underline-offset:4px }
-.chat .messages .speech :is(code,.file,.quiz-card),.chat .popup,.chat .who:hover,.chat .who[aria-expanded=true] { color:#18283e; --quiet:#435579 }
+.chat .messages .speech :is(code,.file,.quiz-card),.chat .popup,.chat .who:hover,.chat .who[aria-expanded=true] { color:#edf5ff; --quiet:#c0cee0 }
 .chat .messages .speech pre code { color:inherit }
 .chat .composer .box { border-radius:18px; padding:1px; background:#b7d5ff40; clip-path:none }
 .chat .composer .box:focus-within { background:#b5d9ff99 }
@@ -30,8 +30,8 @@
 .chat .composer .row { gap:6px }
 .chat .composer .who { color:#eff6ff; border-radius:10px }
 .chat .composer .who:is(:hover,[aria-expanded=true]) { color:#17243a; background:#e4eefb }
-.chat .composer .file,.chat .composer .voice-strip { color:#142136; border-radius:12px }
-.chat .composer .voice-strip[data-state=listening] { background:#ffe2bf }
+.chat .composer .file,.chat .composer .voice-strip { color:#e6f1ff; border-radius:12px }
+.chat .composer .voice-strip[data-state=listening] { background:#59361f }
 .chat .composer .mic[aria-pressed=true] span { background:var(--accent) }
 .chat .error,.chat .composer-note,.learning [role=alert] { color:#ffbb8a }
 :is(.chat-window:has(.composer),.hall-window:has(.learning)) .button {
@@ -55,7 +55,7 @@
 .hall-window:has(.learning) .assessment summary { scroll-margin-top:54px }
 .hall-window:has(.learning) .road-page>header,.hall-window:has(.learning) .road-page>footer { background:#0f1a29; border-color:var(--edge) }
 .hall-window:has(.learning) :is(.learning,.attempt,.assessment,.road-stage) { background:#182638; border:1px solid var(--edge); border-radius:12px }
-.learning :is(textarea,input,select) { color:#162132; border-radius:8px }
+.learning :is(textarea,input,select) { color:var(--ink); background:var(--field); border-radius:8px }
 @media(max-width:700px) {
   .chat-window .chat .chat-top { padding-left:12px; gap:10px }
   .chat-window .lesson-context { padding:6px 12px }

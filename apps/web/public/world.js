@@ -1,11 +1,10 @@
 // The library as a place: one long room that goes on to the right, a camera that follows, and the companion walking in it.
 import { normalizeLook, paint } from "./companion.js";
-import { sizeOf, spread, stock, thickness } from "./library.js";
-import { cloud, TAIL } from "./pixels.js";
-import { armchair, board, door, lamp, ORNAMENTS, palm, paper, PATTERNS, PICTURES, planks, post, rug, shadows, spine } from "./scenery.js";
+import { archiveColumns } from "./library.js";
+import { spine } from "./scenery.js";
 import { calm, el, iconButton, play } from "./shared.js";
 
-const PIXEL = 2, BOARD = 14, CROWN = 46, PLINTH = 16, GAP = 2, POST = 20, BASE = 26;
+const PIXEL = 2;
 /** Walking speeds in pixels a second: strolling, on the arrow keys, and the most when it is in a hurry. */
 const STROLL = 110, KEYS = 420, HURRY = 2600, STEP = 40;
 
@@ -15,23 +14,13 @@ export const drawn = (rows, scale = PIXEL, attributes = {}) => {
   canvas.style.width = `${canvas.width * scale}px`;
   return canvas;
 };
-/** Something that stands on the floor, with a shadow as wide as its foot. */
-export const standing = (rows, zoom, name = "") => {
-  const foot = rows.at(-3), from = foot.findIndex(Boolean), to = foot.findLastIndex(Boolean) + 1;
-  return el("div", { class: `standing ${name}`, style: { "--foot": `${from * zoom}px`, "--foot-wide": `${(to - from) * zoom}px` } }, drawn(rows, zoom));
-};
 export const picture = (rows) => { const canvas = el("canvas"); paint(canvas, rows); return `url("${canvas.toDataURL()}")`; };
 const wait = (ms) => new Promise((resolve) => { setTimeout(resolve, ms); });
 
-/**
- * `book(item, size)` makes the link of one book; `words` gives the texts; `catalog` and `look` dress the companion;
- * `entrance` holds what the room puts near the door; `onCompanion` runs when the companion is clicked.
- * A room inside the library gives more: `out` is where its door leads, `furnish(size)` makes what stands between the door
- * and the books, `crowded` says that the bar takes two lines, and `active` is false while another room covers this one.
- */
-export function createWorld({ catalog, look, book, words, areaName, entrance, onCompanion, label, out = null, furnish = null, crowded = () => false, active = () => true }) {
+// Keep offscreen archive columns lazy while preserving navigation by area.
+export function createWorld({ catalog, look, book, words, areaName, entrance, onCompanion, label, out = null, furnish = null, active = () => true }) {
   const figure = el("div", { class: "figure" }, el("canvas", { width: 48, height: 72, "aria-hidden": "true" }));
-  const words_ = el("p", { class: "words", hidden: true }, el("canvas", { "aria-hidden": "true" }), el("span", { role: "status" }));
+  const words_ = el("p", { class: "words", hidden: true }, el("span", { role: "status" }));
   const cases = el("div", { class: "cases" });
   const scene = el("div", { class: "scene" }, cases, figure, words_);
   const node = el("div", { class: "world", tabindex: "0", role: "region", "aria-label": label }, scene);
@@ -39,42 +28,8 @@ export function createWorld({ catalog, look, book, words, areaName, entrance, on
   const tip = el("div", { class: "tip", hidden: true, "aria-hidden": "true" });
   let size = {}, shelves = [], bays = new Map(), gone = false;
 
-  scene.style.setProperty("--post", picture(post(POST / PIXEL)));
-  scene.style.setProperty("--board", picture(board()));
-  scene.style.setProperty("--planks", picture(planks()));
-  scene.style.setProperty("--paper", picture(paper()));
-
-  // ---- the bookcases ----
-
-  /** How many boards fit, and how high each one is, so a bookcase always reaches from the floor to under the top bar. */
   function measure() {
-    const height = node.clientHeight, narrow = node.clientWidth <= 820, low = height < 560;
-    const floor = low ? 104 : narrow ? 138 : 168, top = (narrow ? 66 : 78) + (crowded() && !low ? 62 : 0), zoom = low || narrow ? 2 : 3;
-    const free = Math.max(120, height - floor + BASE - top - CROWN - PLINTH), rows = Math.max(1, Math.floor(free / 138));
-    return { height, floor, zoom, stand: low ? 1.5 : zoom, rows, row: Math.min(178, Math.floor(free / rows)), inner: narrow ? Math.min(286, node.clientWidth - 84) : 336, narrow };
-  }
-
-  function boardOf(items, seed) {
-    const inner = size.inner, space = size.row - BOARD, row = el("div", { class: "board" });
-    let used = 0;
-    for (const item of items) {
-      const width = thickness(item), height = 2 * Math.floor((space - [6, 12, 22, 8][sizeOf(item.key)]) / 2);
-      const link = book(item, { width, height });
-      link.prepend(drawn(spine({ width: width / PIXEL, height: height / PIXEL, color: link.dataset.color, pattern: spread(item.key) % PATTERNS, volume: item.kind === "volume" })));
-      row.append(link);
-      used += width + GAP;
-    }
-    const dim = (wide) => { if (wide >= 16) row.append(drawn(shadows(Math.floor(wide / PIXEL), Math.floor((space - 16) / PIXEL), seed))); };
-    let left = inner - used;
-    const thing = drawn(ORNAMENTS[seed % ORNAMENTS.length](), PIXEL, { class: "ornament" }), wide = thing.width * PIXEL + 16;
-    if (left >= wide && thing.height * PIXEL <= space - 4) {
-      const before = seed % 3 === 0 ? 0 : Math.floor(((left - wide) * (seed % 5)) / 5);
-      dim(before);
-      row.append(thing);
-      left -= wide + before;
-    }
-    dim(left);
-    return row;
+    return { height: node.clientHeight, width: node.clientWidth, zoom: 1 };
   }
 
   /** A bay gets its books when it comes near the screen, so a library of thousands opens at once. */
@@ -82,45 +37,32 @@ export function createWorld({ catalog, look, book, words, areaName, entrance, on
     for (const { target, isIntersecting } of entries) if (isIntersecting && bays.has(target)) build(target);
   }, { root: node, rootMargin: "0px 900px" });
   function build(bay) {
-    const { boards, seed } = bays.get(bay);
+    const items = bays.get(bay);
     bays.delete(bay);
     near.unobserve(bay);
-    bay.replaceChildren(...boards.map((items, row) => boardOf(items, seed + row * 7)));
+    bay.replaceChildren(...items.map(item => book(item)));
   }
 
   function bookcase({ area, items }) {
-    const stocked = stock(items, { rows: size.rows, width: size.inner, gap: GAP });
-    const holders = stocked.map((boards, at) => {
-      const bay = el("div", { class: "bay" });
-      bays.set(bay, { boards, seed: spread(`${area}${at}`) });
+    const holders = archiveColumns(items).map(column => {
+      const bay = el("div", { class: "bay scrolls" });
+      bays.set(bay, column);
       return bay;
     });
     return el("section", { class: "case", "data-area": area, "aria-label": areaName(area) },
       el("div", { class: "crown" }, el("h2", {}, areaName(area), " ", el("small", {}, words().results(items.length)))), el("div", { class: "bays" }, holders));
   }
 
-  /** The wall between two bookcases: a plant or a lamp on the floor, and a picture above it when there is room for both. */
-  function between(at) {
-    const thing = at % 2 ? lamp() : palm(), art = PICTURES[at % PICTURES.length](), room = size.rows * size.row + CROWN + PLINTH;
-    return el("div", { class: "between", "aria-hidden": "true" },
-      (art.length + thing.length + 8) * size.stand <= room ? drawn(art, size.stand, { class: "hung" }) : null, standing(thing, size.stand, at % 2 ? "lamp" : ""));
-  }
-
   function fill(next = shelves) {
     shelves = next;
     size = measure();
-    for (const [name, value] of Object.entries({ "--floor": size.floor, "--row": size.row, "--inner": size.inner, "--case": size.rows * size.row + CROWN + PLINTH, "--board-high": BOARD })) scene.style.setProperty(name, `${value}px`);
-    scene.style.setProperty("--zoom", size.zoom);
-    scene.style.setProperty("--stand", size.stand);
-    scene.style.setProperty("--base", `${BASE}px`);
     near.disconnect();
     bays = new Map();
-    const way = drawn(door(), size.stand, { class: "door-way" }), parts = furnish?.(size) ?? [];
     cases.replaceChildren(
-      el("section", { class: `entrance${out ? " inner" : ""}`, "data-area": "door", "aria-label": words().entrance }, out ? el("a", { class: "way-out", href: out.href }, way, el("span", { class: "plate" }, out.label)) : way, entrance, ...(out ? [] : [drawn(rug(), size.stand, { class: "rug" }), standing(armchair(), size.stand, "chair")])),
-      ...parts.flatMap((part, at) => at ? [between(at), part] : [part]),
-      ...(shelves.length ? shelves.flatMap((shelf, at) => [between(at), bookcase(shelf)]) : [el("section", { class: "case empty" }, el("p", { class: "blank" }, words().empty))]),
-      between(shelves.length), el("div", { class: "between" }));
+      el("section", { class: `entrance${out ? " inner" : ""}`, "data-area": "door", "aria-label": words().entrance },
+        out ? el("a", { class: "way-out", href: out.href }, out.label) : null, entrance),
+      ...(furnish?.() ?? []),
+      ...(shelves.length ? shelves.map(bookcase) : [el("section", { class: "case empty" }, el("p", { class: "blank" }, words().empty))]));
     // What is on the screen now is there at once; the rest as it comes near.
     const view = node.getBoundingClientRect();
     for (const bay of [...bays.keys()]) if (bay.getBoundingClientRect().left < view.right + 900) build(bay); else near.observe(bay);
@@ -177,13 +119,6 @@ export function createWorld({ catalog, look, book, words, areaName, entrance, on
     words_.classList.toggle("away", middle < node.scrollLeft - 10 || middle > node.scrollLeft + node.clientWidth + 10);
     const left = clamp(middle - width / 2, node.scrollLeft + 8, Math.max(node.scrollLeft + 8, node.scrollLeft + node.clientWidth - width - 8));
     words_.style.setProperty("transform", `translateX(${Math.round(left)}px)`);
-    const canvas = words_.querySelector("canvas"), across = Math.round(width / 4), high = Math.round(words_.offsetHeight / 4), at = Math.round(clamp((middle - left) / 4, 12, across - 12));
-    const key = `${across} ${high} ${at}`;
-    if (!across || canvas.dataset.shown === key) return;
-    canvas.dataset.shown = key;
-    paint(canvas, cloud(across, high, "down", at));
-    canvas.style.width = `${across * 4}px`;
-    canvas.style.height = `${(high + TAIL) * 4}px`;
   }
 
   /** Walk to a place. `within` bounds the time in milliseconds; `follow` takes the camera along. Resolves on arrival. */
@@ -276,14 +211,7 @@ export function createWorld({ catalog, look, book, words, areaName, entrance, on
   node.addEventListener("dragstart", (event) => event.preventDefault());
   node.addEventListener("click", (event) => {
     if (dragged) { event.preventDefault(); event.stopPropagation(); dragged = false; return; }
-    const x = event.clientX - node.getBoundingClientRect().left + node.scrollLeft, link = event.target.closest("a.spine");
-    if (link) {
-      // The companion goes to the book first, unless a key opened it or a new tab was asked for.
-      if (event.detail === 0 || event.ctrlKey || event.metaKey || event.shiftKey || actor.busy || calm.matches) return;
-      event.preventDefault();
-      void walk(x - wide() / 2, { within: 420 }).then(() => { if (!gone) location.hash = link.getAttribute("href"); });
-      return;
-    }
+    const x = event.clientX - node.getBoundingClientRect().left + node.scrollLeft;
     if (event.target.closest("a, button")) return;
     const box = figure.getBoundingClientRect();
     if (event.clientX > box.left + box.width * 0.2 && event.clientX < box.right - box.width * 0.2 && event.clientY > box.top + box.height * 0.1 && event.clientY < box.bottom) return void onCompanion();
@@ -325,6 +253,7 @@ export function createWorld({ catalog, look, book, words, areaName, entrance, on
     tip.style.setProperty("left", `${clamp(at.left - around.left + at.width / 2 - tip.offsetWidth / 2, 8, around.width - tip.offsetWidth - 8)}px`);
     tip.style.setProperty("top", `${Math.max(8, at.top - around.top - tip.offsetHeight - 10)}px`);
   };
+  node.addEventListener("scroll", () => { tip.hidden = true; }, true);
   node.addEventListener("pointerover", (event) => { if (event.pointerType === "mouse") showTip(event); });
   node.addEventListener("focusin", (event) => { if (event.target.matches?.("a.spine:focus-visible")) showTip(event); });
   for (const type of ["pointerleave", "focusout"]) node.addEventListener(type, () => { tip.hidden = true; });

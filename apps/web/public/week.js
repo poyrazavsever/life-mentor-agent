@@ -1,3 +1,5 @@
+import { budgetMetrics } from "./budget.js";
+import { glyph } from "./glyph.js";
 import { button, call, el, language } from "./shared.js";
 
 const copy = {
@@ -47,7 +49,9 @@ export function openWeek(state, path, refresh, w = copy[language()]) {
   const vaultId = state.vault, lang = language();
   const dialog = el("dialog", { class: "plan-dialog week-dialog", "aria-label": w.week, onclose: () => dialog.remove() });
   const status = el("p", { role: "status" }), panel = el("div");
-  dialog.append(row(el("h2", {}, w.week), button(w.reload, () => load()), button(w.close, () => dialog.close())), status, panel);
+  dialog.append(row(el("h2", {}, w.week),
+    ...[[w.reload, "repeat", () => load()], [w.close, "close", () => dialog.close()]].map(([label, key, act]) =>
+      button(glyph(key), act, { class: "button square", title: label, "aria-label": label }))), status, panel);
   document.body.append(dialog);
   dialog.showModal();
   let week;
@@ -136,8 +140,10 @@ export function openWeek(state, path, refresh, w = copy[language()]) {
     const actions = [...week.actions].sort((a, b) => Number(relevant(b)) - Number(relevant(a)));
     panel.replaceChildren(
       el("p", {}, week.start + " — " + week.end),
-      el("dl", {}, ["availableMinutes", "bufferMinutes", "plannedMinutes", "actualMinutes", "remainingMinutes"].map(key =>
-        el("div", {}, el("dt", {}, w[key]), el("dd", {}, week[key] === null ? "—" : week[key] + " " + w.min)))),
+      el("dl", { class: "budget" }, budgetMetrics(week).map(({ key, minutes, width }) =>
+        el("div", {}, el("dt", {}, w[key]), el("dd", {}, minutes === null ? "—" : minutes + " " + w.min,
+          width === null ? null : el("span", { class: "budget-track", "aria-hidden": "true" },
+            el("i", { style: { width } })))))),
       row(...["morning-plan", "daily-circle", "weekly-review"].map((kind,i) => button(w.meetings[i], () => meeting(kind, w.meetings[i])))),
       week.overMinutes ? el("p", { class: "error" }, week.overMinutes + " " + w.over) : "",
       week.firstStep ? el("p", { class: "week-step" }, week.firstStep) : "",

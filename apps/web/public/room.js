@@ -2,8 +2,8 @@
 import { glyph } from "./glyph.js";
 import { createDashboard } from "./dashboard.js";
 import { weekButton, openWeek } from "./week.js";
-import { compose, normalizeLook, paint } from "./companion.js";
-import { bind, breakable, colorOf, follow, light, news, nextMeeting, shelve, sizeOf, spread } from "./library.js";
+import { normalizeLook } from "./companion.js";
+import { bind, breakable, colorOf, follow, light, news, nextMeeting, shelve } from "./library.js";
 import { showBackup } from "./backup.js";
 import { createBook } from "./book.js";
 import { createCompany } from "./company.js";
@@ -11,7 +11,6 @@ import { createLinks } from "./links.js";
 import { createMap } from "./map.js";
 import { parseMarkdown, plain } from "./markdown.js";
 import { showMeet } from "./meet.js";
-import { COVERS, PATTERNS, spine as drawSpine, WINDOW, windowView } from "./scenery.js";
 import { chatPage } from "./chat-page.js";
 import { button, call, door as signInDoor, el, explain, icon, language, setLanguage, text } from "./shared.js";
 import { colored, languageOf } from "./code.js";
@@ -74,31 +73,24 @@ function address() {
 
 // ---- books ----
 
-/** The link of one book: its title is tooled into the leather, and the drawing goes behind it. */
-function spine(item, { width, height }, extra = "") {
+function spine(item) {
   const volume = item.kind === "volume", locked = item.book?.locked, color = colorOf(item.type), fresh = state.fresh.has(item.key);
   const title = volume ? monthName(item.month) : titleOf(item.book), kind = kindName(item.type);
   return el("a", {
-    class: `spine ${extra}${item.closed ? " closed" : ""}${locked ? " locked" : ""}${volume ? " volume" : ""}${width >= 46 ? " thick" : ""}${fresh ? " fresh" : ""}`, href: volume ? volumeLink(item.key) : noteLink(item.key),
+    class: `spine${item.closed ? " closed" : ""}${locked ? " locked" : ""}${volume ? " volume" : ""}${fresh ? " fresh" : ""}`, href: volume ? volumeLink(item.key) : noteLink(item.key),
     "data-color": color, "data-key": item.key, "data-title": title, "data-kind": `${kind}, ${areaName(item.area)}${locked ? `, ${words().lockedShort}` : ""}`,
-    style: { width: `${width}px`, height: `${height}px`, "--title": (COVERS[color] ?? COVERS.brown)[4] },
     "aria-label": `${title}, ${kind}${locked ? `, ${words().lockedShort}` : ""}${fresh ? `, ${words().arrivals}` : ""}`
-  }, el("span", {}, language() === "tr" ? breakable(title) : title));
+  }, glyph(locked ? "lock" : volume ? "week" : "file"), el("span", {}, language() === "tr" ? breakable(title) : title));
 }
 
 function drawShelves() { world?.fill(shelve(bind(state.books))); }
 
 // ---- by the door: window, latest books, and the meeting sign ----
 
-/** The window: the sun climbs and sinks through the day, and the moon does at night. */
 function drawWindow() {
-  const canvas = document.querySelector(".window");
-  if (!canvas || !state.now) return;
-  const hour = Number(state.now.slice(11, 13)) + Number(state.now.slice(14, 16)) / 60, phase = light(hour);
-  world?.light(phase);
-  const view = windowView(phase, phase === "night" ? ((hour + 3) % 24) / 9 : (hour - 6) / 15);
-  paint(canvas, view);
-  subject?.light(phase, (other) => paint(other, view));
+  if (!state.now) return;
+  world?.light(phase());
+  subject?.light(phase());
 }
 
 function drawSign() {
@@ -130,12 +122,7 @@ function drawBar() {
   const talk = text().talk, meeting = nextMeeting(state.rituals, state.now.slice(0, 10));
   const due = meeting && meeting.state !== "upcoming" && !state.interview ? meeting : null;
   document.querySelector('.hud [data-focus="links"] .badge').hidden = !state.backupStopped;
-  const face = document.querySelector(".portrait canvas"), look = JSON.stringify(state.companion);
-  if (face.dataset.shown !== look) {
-    face.dataset.shown = look;
-    paint(face, compose(state.catalog, normalizeLook(state.catalog, state.companion?.look)), { x: 8, y: 8, width: 32, height: 32 });
-    document.querySelector(".portrait strong").textContent = state.companion?.name || words().studio;
-  }
+  document.querySelector(".portrait strong").textContent = state.companion?.name || words().studio;
   const inside = subject?.room, key = JSON.stringify([language(), state.week, state.interview, due?.id, subject?.path, inside && [inside.total, inside.kind, inside.practice], canTalk()]);
   if (place.dataset.shown === key) return;
   place.dataset.shown = key;
@@ -177,12 +164,7 @@ const connections = createLinks({ vault: () => state.vault, moment, signedOut: (
 
 const latest = () => bind(state.books).sort((a, b) => b.touched - a.touched || a.key.localeCompare(b.key)).slice(0, 7);
 function drawArrivals() {
-  document.querySelector(".arrivals .books")?.replaceChildren(...state.arrivals.map((item) => {
-    const size = { width: item.kind === "volume" ? 40 : 34, height: 112 - 8 * (sizeOf(item.key) % 3) }, link = spine(item, size, "small"), back = el("canvas", { "aria-hidden": "true" });
-    paint(back, drawSpine({ width: size.width / 2, height: size.height / 2, color: link.dataset.color, pattern: spread(item.key) % PATTERNS, volume: item.kind === "volume" }));
-    link.prepend(back);
-    return link;
-  }));
+  document.querySelector(".arrivals .books")?.replaceChildren(...state.arrivals.map(spine));
 }
 /** The companion is in one place at a time: in the room, or facing you in a conversation. */
 const seat = () => {
@@ -242,7 +224,7 @@ function openWindow(layer, kind, label, children) {
   }
   dialog.className = `${layer} ${kind}`;
   dialog.setAttribute("aria-label", label);
-  dialog.replaceChildren(el("div", { class: "leaf" }, el("div", { class: "pages", tabindex: "-1" }, children), el("button", { type: "button", class: "button square shut", "aria-label": words().close, title: words().close, onclick: () => leave(layer) }, el("span", {}, kind === "chat-window" ? glyph("close") : icon("close")))));
+  dialog.replaceChildren(el("div", { class: "leaf" }, el("div", { class: "pages", tabindex: "-1" }, children), el("button", { type: "button", class: "button square shut", "aria-label": words().close, title: words().close, onclick: () => leave(layer) }, el("span", {}, glyph("close")))));
   dialog.dataset.open = "yes";
   if (!dialog.open) dialog.showModal();
   dialog.querySelector(".pages").focus({ preventScroll: true });
@@ -566,7 +548,7 @@ function visit() {
   if (path) {
     subject = createSubject({
       path, vault: state.vault, catalog: state.catalog, look: () => state.companion?.look, name: () => state.companion?.name ?? "", canTalk, lost: mentoring().lost,
-      spine: (item, size) => spine(item, size), books: () => state.books, active: () => state.base === state.home && !document.querySelector("dialog[open]"),
+      spine, books: () => state.books, active: () => state.base === state.home && !document.querySelector("dialog[open]"),
       changed: () => { drawBar(); drawWindow(); }, missing: () => { location.replace("#/rooms"); state.home = "#/"; visit(); }
     });
     world.node.after(subject.node);
@@ -642,17 +624,17 @@ function draw() {
 
 function mountWorld() {
   const tool = (name, label) => {
-    const link = el("button", { type: "button", class: "button tool", "aria-label": label, title: label, "data-focus": name, onclick: () => { location.hash = `#/${name}`; } }, el("span", {}, icon(name), el("span", { class: "tool-name" }, label)));
+    const link = el("button", { type: "button", class: "button tool", "aria-label": label, title: label, "data-focus": name, onclick: () => { location.hash = `#/${name}`; } }, el("span", {}, glyph(name === "rooms" ? "books" : name), el("span", { class: "tool-name" }, label)));
     return el("span", { class: "tool-place", "data-focus": name }, link, name === "links" ? el("span", { class: "badge", hidden: true }, "!") : null);
   };
   world = createWorld({
-    catalog: state.catalog, look: () => state.companion?.look, words, areaName, label: words().title, book: (item, size) => spine(item, size), onCompanion: openTalk, active: () => state.home === "#/" && state.base === "#/library",
-    entrance: el("div", { class: "by-the-door" }, el("canvas", { class: "window", width: WINDOW.width, height: WINDOW.height, "aria-hidden": "true" }),
-      el("div", { class: "arrivals" }, el("h2", {}, words().arrivals), el("div", { class: "books" })), el("div", { class: "sign-place" }))
+    catalog: state.catalog, look: () => state.companion?.look, words, areaName, label: words().title, book: spine, onCompanion: openTalk, active: () => state.home === "#/" && state.base === "#/library",
+    entrance: el("div", { class: "by-the-door" },
+      el("div", { class: "arrivals" }, el("h2", {}, words().arrivals), el("div", { class: "books scrolls" })), el("div", { class: "sign-place" }))
   });
   app.prepend(el("div", { class: "room" }, world.node, world.tip,
     el("header", { class: "hud" },
-      el("button", { type: "button", class: "portrait", "data-focus": "character", "aria-label": text().title, title: text().title, onclick: () => { location.hash = "#/character"; } }, el("canvas", { "aria-hidden": "true" }), el("strong", {})),
+      el("button", { type: "button", class: "portrait", "data-focus": "character", "aria-label": text().title, title: text().title, onclick: () => { location.hash = "#/character"; } }, el("img", { src: "mentor-mark.svg", alt: "", width: 40, height: 40 }), el("strong", {})),
       el("div", { class: "invite" }), el("p", { class: "offline", role: "status" }),
       el("nav", { class: "tools", "aria-label": words().title }, tool("rooms", text().rooms.tab), tool("search", words().find), tool("map", text().map.tab), tool("changes", words().changes), tool("links", text().links.tab), tool("settings", words().settings))),
     world.map));

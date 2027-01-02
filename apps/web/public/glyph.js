@@ -1,4 +1,13 @@
 const shapes = {
+  "room-software":"m8 7-5 5 5 5m8-10 5 5-5 5M14 4l-4 16",
+  "room-life":"M2 12h5l3-8 4 16 3-8h5",
+  "room-economy":"M4 4v16h16M7 15l5-6 3 3 5-6",
+  lock:"M5 10h14v11H5ZM8 10V7a4 4 0 0 1 8 0v3M12 14v3",
+  whole:"M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6",
+  folder:"M3 5h7l2 3h9v12H3Z",
+  links:"M10 14a4 4 0 0 1 0-6l4-4a4.25 4.25 0 0 1 6 6l-2 2M14 10a4 4 0 0 1 0 6l-4 4a4.25 4.25 0 0 1-6-6l2-2",
+  alert:"M12 3 2 20h20ZM12 9v4m0 3v.2",
+  surprise:"m12 3 2 7 7 2-7 2-2 7-2-7-7-2 7-2Z",
   close:"M6 6l12 12M6 18 18 6", menu:"M3 6h18M3 12h18M3 18h18",
   copy:"M8 8h12v13H8zM4 16H3V3h12v1", side:"M3 4h18v16H3zM9 4v16",
   pen:"M4 20l1-5L17 3l4 4L9 19ZM14 6l4 4", send:"M12 20V4m-7 7 7-7 7 7",
@@ -22,7 +31,7 @@ const shapes = {
   repeat:"M4 10a8 8 0 0 1 14-3l2 3m0-6v6h-6m6 4a8 8 0 0 1-14 3l-2-3m0 6v-6h6",
   books:"M4 4v16M9 4v16m5-15 5 14"
 };
-const aliases={mic:"voice",talk:"chat",wave:"chat",rooms:"back",shelf:"back",attach:"plus",book:"books",month:"week",flag:"clock"};
+const aliases={"room-study":"books","room-blank":"file",changes:"clock",cards:"copy",exam:"list",left:"back",right:"arrow",mic:"voice",talk:"chat",wave:"chat",rooms:"back",shelf:"back",attach:"plus",book:"books",month:"week",flag:"clock"};
 export function glyph(key) {
   const ns = "http://www.w3.org/2000/svg", svg = document.createElementNS(ns,"svg"), path = document.createElementNS(ns,"path");
   svg.setAttribute("viewBox","0 0 24 24");

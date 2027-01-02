@@ -4,7 +4,7 @@ import { colorOf, fold } from "./library.js";
 import { COVERS } from "./scenery.js";
 import { button, el, icon, text } from "./shared.js";
 
-const INK = "#1D2440", PAGE = 60, FAR = 0.15, NEAR = 4;
+const INK = "#ecf4ff", PAGE = 60, FAR = 0.15, NEAR = 4;
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /**
@@ -92,7 +92,7 @@ export function createMap({ books, links, name, kind, open, chosen, start }) {
         pen.moveTo(...spots[a]);
         pen.lineTo(...spots[b]);
       }
-      pen.strokeStyle = strong ? "#E8475B" : lit ? "rgb(82 91 140 / .16)" : "rgb(82 91 140 / .42)";
+      pen.strokeStyle = strong ? "#ff984b" : lit ? "rgb(177 206 242 / .16)" : "rgb(177 206 242 / .42)";
       pen.lineWidth = strong ? 3 : 2;
       pen.stroke();
     }
@@ -101,7 +101,7 @@ export function createMap({ books, links, name, kind, open, chosen, start }) {
       if (!seen(spots[index])) continue;
       const [main, light] = COVERS[colorOf(nodes[index].item.type)] ?? COVERS.brown, tall = Math.round(sizeOf(index) * big * 1.25), wide = Math.round(sizeOf(index) * big), x = Math.round(spots[index][0] - wide / 2), y = Math.round(spots[index][1] - tall / 2);
       pen.globalAlpha = lit && !lit.has(index) ? 0.22 : 1;
-      pen.fillStyle = index === picked ? "#FFC73B" : INK;
+      pen.fillStyle = index === picked ? "#ff984b" : INK;
       const edge = index === picked ? 4 : 2;
       pen.fillRect(x - edge, y - edge, wide + 2 * edge, tall + 2 * edge);
       pen.fillStyle = main;
@@ -126,7 +126,7 @@ export function createMap({ books, links, name, kind, open, chosen, start }) {
       const label = titles[index].length > 28 ? `${titles[index].slice(0, 27).trimEnd()}…` : titles[index], half = pen.measureText(label).width / 2 + 4, top = y + sizeOf(index) * big * 0.625 + 6;
       if (index !== middle && taken.some(([left, right, high]) => x - half < right && x + half > left && Math.abs(top - high) < 19)) continue;
       taken.push([x - half, x + half, top]);
-      pen.strokeStyle = "#F7FAFF";
+      pen.strokeStyle = "#101b2c";
       pen.lineWidth = 5;
       pen.strokeText(label, x, top);
       pen.fillStyle = INK;

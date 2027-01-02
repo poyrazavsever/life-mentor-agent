@@ -1,6 +1,6 @@
 // What the studio and the library room share: elements, requests, language, sign-in, and the moving companion.
 import { ANIMATIONS, compose, paint } from "./companion.js";
-import { ICONS } from "./pixels.js";
+import { glyph } from "./glyph.js";
 import { STRINGS } from "./strings.js";
 
 export const calm = matchMedia("(prefers-reduced-motion: reduce)");
@@ -28,12 +28,7 @@ export function el(tag, attributes = {}, ...children) {
   return node;
 }
 export const button = (label, onclick, attributes = {}) => el("button", { type: "button", class: "button", onclick, ...attributes }, el("span", {}, label));
-export function icon(name) {
-  const canvas = el("canvas", { class: "icon", "aria-hidden": "true" });
-  paint(canvas, ICONS[name]);
-  canvas.style.width = `${canvas.width * 2}px`;
-  return canvas;
-}
+export const icon = glyph;
 /** The sign of the program that answers. */
 export const brandMark = (id, size = 26) => id === "gemini" || id === "antigravity" ? el("strong", { "aria-hidden": "true" }, id === "gemini" ? "✦" : "△") : el("img", { src: id === "claude" ? "brand-claude.svg" : "brand-openai.svg", alt: "", width: size, height: size });
 export const iconButton = (name, label, onclick, focus) => button(icon(name), onclick, { class: "button square", "aria-label": label, title: label, "data-focus": focus });
@@ -71,8 +66,7 @@ export function door({ app, catalog, look, message = "", signedIn }) {
   const error = el("p", { class: "error", role: "alert" }, message);
   const input = el("input", { type: "password", name: "secret", required: true, autocomplete: "current-password" });
   const submit = el("button", { type: "submit", class: "button primary" }, el("span", {}, text().signIn));
-  const canvas = el("canvas", { width: 48, height: 72, "aria-hidden": "true" });
-  app.replaceChildren(el("div", { class: "door" }, el("section", { class: "stage", "aria-hidden": "true" }, el("div", { class: "figure" }, canvas)), el("form", { onsubmit: async (event) => {
+  app.replaceChildren(el("div", { class: "door" }, el("section", { class: "scan", "aria-hidden": "true" }), el("form", { onsubmit: async (event) => {
     event.preventDefault();
     submit.disabled = true;
     try {
@@ -80,9 +74,9 @@ export function door({ app, catalog, look, message = "", signedIn }) {
       await signedIn();
     } catch (failure) { error.textContent = explain(failure); submit.disabled = false; input.select(); }
   } },
-    el("h1", {}, text().signInTitle), el("p", {}, text().signInHelp),
+    el("img", { src: "mentor-mark.svg", alt: "Mentor Agent", width: 46, height: 46 }), el("h1", {}, text().signInTitle), el("p", {}, text().signInHelp),
     el("label", { class: "field" }, text().secret, input), error,
     el("div", { class: "row" }, submit, button(text().language, () => { toggleLanguage(); door({ app, catalog, look, signedIn }); })))));
   input.focus();
-  play(canvas, catalog, look, "idle");
+
 }

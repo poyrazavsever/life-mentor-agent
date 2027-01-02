@@ -19,7 +19,8 @@ Kullanıcı bir sohbette kariyer hedefini belirtir, başka bir sohbette zamanın
 | 7 | Büyük vault performansı ve kısa bağlam | 1–6 ölçümleri | [Tamamlandı](fazlar/07-performans.md) |
 | 8 | Yeni kimlik ve teknik ana ekran | 1, 3, 5, 7 | [Tamamlandı](fazlar/08-ana-ekran.md) |
 | 9 | Oda, sohbet, ses ve mobil kullanım | 8 | [Gerçek cihaz kabulü bekliyor](fazlar/09-konusma.md) |
-| 10 | Geçiş, gerçek kullanıcı denemesi ve yayın | 1–9 | Planlandı |
+| 9A | Tüm ekranlarda ortak arayüz | 8 ve 9 simülasyonu | [Tarayıcı kabulü tamamlandı](fazlar/09a-arayuz.md) |
+| 10 | Geçiş, gerçek kullanıcı denemesi ve yayın | 1–9A | Planlandı |
 
 Her faz ayrı bir kullanılabilir çıktı verir. Tasarım denemeleri erken yapılabilir. Yeni ad, logo ve komutlar kullanıcı kararından sonra değişir. Geriye dönük uyumluluk doğrulanana kadar mevcut arayüz ve CLI korunur.
 
@@ -77,6 +78,11 @@ Her faz ayrı bir kullanılabilir çıktı verir. Tasarım denemeleri erken yap�
 - Konu odasında ders, son kanıt, tekrar ve sohbet arasında bağlamı koru. Yerel konuşma tanıma, izin reddi ve yazılı giriş arasında geçiş sağla.
 - Dar ekranda tek elle devam, bağlantı kesilince taslak koruma ve başka cihazda kaldığı yerden sürdürme akışlarını tamamla.
 - **Kabul** · Gerçek telefon ve masaüstünde mikrofon açık/kapalı, yarıda kesilen yanıt, yeniden bağlanma, metinle düzeltme ve tek kayıt senaryoları denenir. Simülasyon sonuçları ayrıca belirtilir.
+
+## Faz 9A · Tüm ekranlarda ortak arayüz
+
+- Girişten stüdyoya, odalardan derslere ve haftalık görüşmelere kadar ortak renk, tipografi, ikon, odak ve gezinme kuralları uygula.
+- **Kabul** · Örnek SQL odası oluşturulmuş bir hesapla 390 ve 1440 pikselde derse, haftaya, notlara ve ayarlara ulaş. Klavye ve dar ekranla işlem düğmelerine eriş. Faz 9 gerçek cihaz kabulünü ayrı tut.
 
 ## Faz 10 · Güvenli geçiş ve yayın
 

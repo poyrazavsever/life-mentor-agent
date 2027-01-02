@@ -89,7 +89,7 @@ try {
       .replace("<script type=\"module\"", "<link rel=\"stylesheet\" href=\"demo.css\">\n<script type=\"module\" src=\"demo.js\"></script>\n$&"), "utf8");
   }
   await cp(join(repo, "assets/brand/social.png"), join(out, "social.png"));
-  await writeFile(join(out, "index.html"), `<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<title>Mentor Agent</title>\n${CARD}\n<link rel="icon" href="room/favicon.ico">\n<meta http-equiv="refresh" content="0; url=room/">\n</head>\n<body><a href="room/">Open the demo</a></body>\n</html>\n`, "utf8");
+  await writeFile(join(out, "index.html"), `<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<title>Mentor Agent</title>\n${CARD}\n<link rel="icon" href="room/mentor-mark.svg">\n<meta http-equiv="refresh" content="0; url=room/">\n</head>\n<body><a href="room/">Open the demo</a></body>\n</html>\n`, "utf8");
   await writeFile(join(out, ".nojekyll"), "", "utf8");
   console.log(`The demo is in ${out}. Look at it with: npx --yes http-server demo/dist, or any static file server.`);
 } finally { await rm(work, { recursive: true, force: true }); }

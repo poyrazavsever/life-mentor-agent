@@ -3,9 +3,8 @@ import { learningPanel } from "./learning.js";
 import { command, HOMEWORK } from "./links.js";
 import { bind, shelve } from "./library.js";
 import { ask, lessonLink, nextStep, roomState } from "./mentorship.js";
-import { armchair, desk, WINDOW } from "./scenery.js";
 import { button, call, el, explain, icon, text } from "./shared.js";
-import { createWorld, standing } from "./world.js";
+import { createWorld } from "./world.js";
 
 const words = () => text().rooms;
 export const roadLink = (path) => `#/road/${encodeURIComponent(path)}`;
@@ -87,16 +86,16 @@ export function createSubject({ path, vault, catalog, look, name, canTalk, lost,
     return el("section", { class: "wall-part road", "data-area": "road", "aria-label": words().roadmap }, el("div", { class: "cork" }, plate(words().roadmap),
       room.total ? el("ol", { class: "papers" }, room.stages.map(sheet)) : el("div", { class: "cork-empty" }, el("a", { class: "button", href: roadLink(path) }, el("span", {}, words().roadmap)), button(words().acts.interview[0], () => ask(path, "interview"), { class: "button primary", disabled: !canTalk() }))));
   }
-  function practice({ stand }) {
+  function practice() {
     const { due, later } = room.practice;
     return el("section", { class: "wall-part corner", "data-area": "practice", "aria-label": words().practice },
       el("div", { class: "notice" }, plate(words().practice), el("div", { class: "scrolls" }, due.length ? el("ul", { class: "topics" }, due.map((topic) => el("li", {}, topic))) : null, el("p", {}, due.length ? words().due(due.length) : later ? words().later(later) : words().noPractice)),
-        due.length ? button(words().acts.practice[0], () => ask(path, "practice"), { class: "button small", disabled: !canTalk() }) : null), standing(armchair(), stand, "seat"));
+        due.length ? button(words().acts.practice[0], () => ask(path, "practice"), { class: "button small", disabled: !canTalk() }) : null));
   }
-  function homework({ stand }) {
+  function homework() {
     const open = desks[0], { title, open: says, closed: shut, show } = words().homework;
     return el("section", { class: "wall-part corner", "data-area": "desk", "aria-label": title },
-      el("div", { class: "notice" }, plate(title), el("div", { class: "scrolls" }, el("p", { class: open ? "ready" : "" }, open ? says(open.name, open.device) : shut)), el("a", { class: "link", href: deskLink(path) }, show)), standing(desk(), stand, "desk"));
+      el("div", { class: "notice" }, plate(title), el("div", { class: "scrolls" }, el("p", { class: open ? "ready" : "" }, open ? says(open.name, open.device) : shut)), el("a", { class: "link", href: deskLink(path) }, show)));
   }
   const shelves = () => {
     const own = new Set([path, ...room.lessons.map((lesson) => lesson.path)]);
@@ -115,12 +114,11 @@ export function createSubject({ path, vault, catalog, look, name, canTalk, lost,
   }
 
   function build() {
-    const view = el("canvas", { class: "window", width: WINDOW.width, height: WINDOW.height, "aria-hidden": "true" });
     world = createWorld({
-      catalog, look, label: room.title, book: spine, active, crowded: () => innerWidth <= 1700,
+      catalog, look, label: room.title, book: spine, active,
       words: () => ({ ...text().room, entrance: words().door, empty: words().noBooks, map: words().parts }), areaName: () => words().shelf,
-      entrance: el("div", { class: "by-the-door" }, el("div", { class: "nameplate" }, el("strong", {}, room.title), standsAt), view), out: { href: "#/", label: words().out },
-      furnish: (size) => [roadmap(), practice(size), ...(room.kind === "software" ? [homework(size)] : [])],
+      entrance: el("div", { class: "by-the-door" }, el("div", { class: "nameplate" }, el("strong", {}, room.title), standsAt), el("a", { class: "button primary", href: roadLink(path) }, el("span", {}, words().roadmap))), out: { href: "#/", label: words().out },
+      furnish: () => [roadmap(), practice(), ...(room.kind === "software" ? [homework()] : [])],
       onCompanion: () => { location.hash = canTalk() ? lessonLink(path) : "#/meet/chat"; }
     });
     node.replaceChildren(world.node, world.tip, world.map);
@@ -170,8 +168,7 @@ export function createSubject({ path, vault, catalog, look, name, canTalk, lost,
     node, path, load,
     get room() { return room; },
     set(next) { room = next; shown = ""; if (world) fill(); changed(room); },
-    /** The window and the wall show the hour; `draw` paints the view on a canvas. */
-    light(next, draw) { phase = next; world?.light(next); const view = node.querySelector(".window"); if (view) draw(view); },
+    light(next) { phase = next; world?.light(next); },
     /** While the mentor faces you in a conversation, it is not in the room as well. */
     absent(next) { away = next; world?.absent(next); },
     dress() { if (world && !world.actor.busy) world.act("idle"); },

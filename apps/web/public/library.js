@@ -149,3 +149,10 @@ export function asked(value, caret) {
   const before = value.slice(0, caret), command = /^\/(\S*)$/.exec(before), note = /(?:^|\s)@([^@\n]{0,40})$/.exec(before);
   return command ? { list: "commands", typed: command[1], from: 0 } : note ? { list: "notes", typed: note[1], from: before.length - note[1].length - 1 } : null;
 }
+
+/** Each column is mounted when it approaches the viewport. Preserve the order of notes. */
+export function archiveColumns(items) {
+  const size = 32, columns = [];
+  for (let i = 0; i < items.length; i += size) columns.push(items.slice(i, i + size));
+  return columns;
+}

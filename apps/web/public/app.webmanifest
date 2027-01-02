@@ -5,8 +5,8 @@
   "start_url": "../room/",
   "scope": "../",
   "display": "standalone",
-  "background_color": "#CFE3FB",
-  "theme_color": "#CFE3FB",
+  "background_color": "#0B111C",
+  "theme_color": "#0B111C",
   "icons": [
     {
       "src": "app-192.png",

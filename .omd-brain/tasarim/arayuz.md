@@ -45,6 +45,10 @@ Sohbet ve mikrofon her görünümden erişilebilir. “Bugün yalnızca 10 dakik
 
 [Faz 8](../fazlar/08-ana-ekran.md) iki görünümü aynı örnek üzerinde karşılaştırdı. Harita varsayılan olarak açılıyor. Liste tüm aşamaları metinle sunuyor.
 
-## Onay bekleyenler
+## Ortak ekran kuralları
 
-Yeni isim, logo, nihai renkler ve merkez görselinin biçimi henüz seçilmedi. İlk prototipte aynı hedefi geniş ekran ve telefonda göster. Kullanıcının yardım almadan sıradaki işi bulmasını, konuşarak süreyi değiştirmesini ve sonucun dayanağını açmasını gözlemle.
+[Faz 9A](../fazlar/09a-arayuz.md) ile giriş, arşiv, oda, plan, öğrenme ve ayarlar aynı görsel dili kullanıyor. Pusula sol üstte. Lacivert yüzeyler üzerinde beyaz birincil eylem, turuncu odak ve ilerleme işaretleri kullanılıyor. Tarama görseli giriş ve oda bağlamında yer alıyor. Formlarda alanı okuma ve düzenlemeye ayırıyoruz. Piksel karakter kişiselleştirme ve oda içi rehberlik için korunuyor.
+
+## Açık kararlar
+
+Kalıcı ürün adı ve marka onayı açık. İlk kez kullanan birinin sıradaki işi bulması, konuşarak süreyi değiştirmesi ve sonucun dayanağını açması Faz 10 kullanıcı denemesinde gözlemlenecek.
